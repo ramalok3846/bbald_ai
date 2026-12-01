@@ -38,7 +38,7 @@ async function initShared() {
   function popupLogin() {
     return new Promise((resolve, reject) => {
       const hubOrigin = new URL(window.PalSSO.hub).origin;
-      const q = new URLSearchParams({ redirect: location.href, mode: "popup", origin: location.origin, handoff: "1" });
+      const q = new URLSearchParams({ redirect: location.href, mode: "popup", origin: location.origin, handoff: "1", service: "bbald_ai" });
       const w = window.open(`${window.PalSSO.hub}/login?${q}`, "pal-sso", "width=480,height=720,menubar=no,toolbar=no");
       if (!w) {
         // 팝업이 막혔으면 같은 창에서 로그인 화면으로 이동한다 (끝나면 이 페이지로 돌아온다).

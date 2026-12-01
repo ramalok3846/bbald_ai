@@ -89,6 +89,10 @@ let r, d;
   r = await admin("config", { method: "POST", body: { launch: { enabled: false } } });
 }
 
+// ---- 버전 ----
+r = await req("/api/version"); d = await jsonOf(r); ok(r.status === 200 && /^v\d+\.\d+\.\d+$/.test(d.version), "버전 API", JSON.stringify(d));
+r = await req("/api/config/public"); d = await jsonOf(r); ok(/^v\d+\.\d+\.\d+$/.test(d.version) && d.launch.version === "v1.0.0", "공개 설정: 앱 버전과 오픈 라벨 분리", JSON.stringify([d.version, d.launch.version]));
+
 // ---- 기본 ----
 r = await req("/api/config/public"); ok(r.status === 200, "공개 설정");
 r = await req("/api/time"); ok(r.status === 200, "time");

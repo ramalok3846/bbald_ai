@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <script src="/js/pal-analytics.js" defer></script>
-<link rel="stylesheet" href="style.css?v=33" />
+<link rel="stylesheet" href="style.css?v=1.0.1" />
 </head>
 <body>
 <div class="app">
@@ -63,10 +63,12 @@
       </div>
       <div class="usage-bar-track"><div class="usage-bar-fill" id="usageBarFill"></div></div>
       <div class="side-menu" role="navigation" aria-label="안내 메뉴">
-        <button type="button" id="guideBtn" class="side-item"><span class="si-ico" data-ico="book"></span><span>사용법</span></button>
-        <button type="button" id="noticesBtn" class="side-item"><span class="si-ico" data-ico="megaphone"></span><span>공지사항</span><i class="si-dot" id="noticesDot" hidden></i></button>
-        <button type="button" id="eventsBtn" class="side-item"><span class="si-ico" data-ico="gift"></span><span>이벤트</span></button>
+        <a href="info?tab=guide" id="guideBtn" class="side-item"><span class="si-ico" data-ico="book"></span><span>사용법</span></a>
+        <a href="info?tab=notice" id="noticesBtn" class="side-item"><span class="si-ico" data-ico="megaphone"></span><span>공지사항</span><i class="si-dot" id="noticesDot" hidden></i></a>
+        <a href="info?tab=event" id="eventsBtn" class="side-item"><span class="si-ico" data-ico="gift"></span><span>이벤트</span></a>
         <button type="button" id="settingsBtn" class="side-item"><span class="si-ico" data-ico="sliders"></span><span>설정</span></button>
+        <a href="https://www.ramalok.kr/account" id="accountLink" class="side-item" target="_blank" rel="noopener"><span class="si-ico" data-ico="user"></span><span>계정 관리</span><span class="si-ext" data-ico="external"></span></a>
+        <a href="https://www.ramalok.kr/billing#plans" id="billingLink" class="side-item" target="_blank" rel="noopener"><span class="si-ico" data-ico="card"></span><span>요금제</span><span class="si-ext" data-ico="external"></span></a>
         <a href="admin" id="adminLink" class="side-item" hidden><span class="si-ico" data-ico="shield"></span><span>관리자</span></a>
       </div>
     </div>
@@ -144,6 +146,21 @@
     <div class="modal-body">
       <p class="hint">프로필 사진은 PAL 통합 계정 사진을 그대로 쓴다능 (로그인한 계정에서 바꾸면 여기도 같이 바뀜).</p>
 
+      <div id="billingSection" hidden>
+        <p class="hint" id="planStatus">요금제: 무료</p>
+        <p class="hint" id="unifiedCreditsLine"></p>
+      </div>
+
+      <div class="acct-links">
+        <p class="hint">로그인 · 계정 · 요금제 · 쿠폰은 <strong>PAL 통합 계정(ramalok.kr)</strong>에서 관리한다능. 크레딧은 먼저 빨드 기본 크레딧부터 쓰고, 모자라면 PAL 통합 크레딧에서 빠진다능.</p>
+        <a class="acct-link" id="setAccountLink" href="https://www.ramalok.kr/account" target="_blank" rel="noopener"><span class="ico" data-ico="user"></span><span class="t"><b>계정 관리</b><small>프로필 · 비밀번호 · 이메일 · 탈퇴</small></span><span class="ico" data-ico="external"></span></a>
+        <a class="acct-link" id="setBillingLink" href="https://www.ramalok.kr/billing#plans" target="_blank" rel="noopener"><span class="ico" data-ico="card"></span><span class="t"><b>요금제 · 크레딧</b><small>요금제 변경 · 크레딧 내역</small></span><span class="ico" data-ico="external"></span></a>
+        <a class="acct-link" id="setCouponLink" href="https://www.ramalok.kr/billing#coupon" target="_blank" rel="noopener"><span class="ico" data-ico="tag"></span><span class="t"><b>쿠폰 등록</b><small>쿠폰 번호를 입력해 크레딧 받기</small></span><span class="ico" data-ico="external"></span></a>
+      </div>
+
+      <div class="divider"></div>
+
+
       <label class="field">
         <span>Claude API 키</span>
         <input type="password" id="key-anthropic" placeholder="sk-ant-..." />
@@ -154,7 +171,8 @@
       </label>
       <label class="field">
         <span>Gemini API 키</span>
-        <input type="password" id="key-gemini" placeholder="AIza... (구글 로그인 계정에 권한 있으면 비워둬도 됨)" />
+        <input type="password" id="key-gemini" placeholder="AIza..." autocomplete="off" />
+        <small class="field-note">구글 로그인 계정에 Gemini 권한이 있으면 비워둬도 돼요.</small>
       </label>
       <p class="hint">API 키는 이 브라우저에만 저장되고, 서버에는 저장되지 않는다능. Cloudflare Workers AI는 별도 키 없이 바로 사용 가능! 구글로 로그인한 상태면, 그 계정에 Generative Language API 권한이 있을 때 Gemini 키를 안 넣어도 바로 쓸 수 있다능.</p>
 
@@ -175,52 +193,7 @@
 
       <div class="divider"></div>
 
-      <div id="billingSection" hidden>
-        <p class="hint"><strong>PAL 통합 요금제 · 크레딧 · 쿠폰</strong> — ramalok.kr 계정의 요금제와 크레딧을 그대로 쓴다능. 크레딧은 먼저 빨드 기본 크레딧부터 쓰고, 모자라면 PAL 통합 크레딧에서 빠진다능. (요금제 변경/결제는 ramalok.kr의 "내 요금제 · 크레딧"에서 한다능)</p>
-        <p class="hint" id="planStatus">요금제: 무료</p>
-        <p class="hint" id="unifiedCreditsLine"></p>
-
-        <div class="field-row">
-          <label class="field">
-            <span>쿠폰 번호</span>
-            <input type="text" id="couponInput" placeholder="예: ABCDE-FGHJK" />
-          </label>
-          <button type="button" id="couponBtn" class="secondary-btn">등록하기</button>
-        </div>
-      </div>
-
-      <div class="divider" id="billingDivider" hidden></div>
-
-      <div id="accountSettings">
-        <p class="hint">계정 (Firebase 설정이 완료되면 사용 가능):</p>
-        <label class="field">
-          <span>이메일 변경</span>
-          <input type="email" id="newEmail" placeholder="new@email.com" />
-        </label>
-        <div class="field-row">
-          <label class="field">
-            <span>새 비밀번호</span>
-            <input type="password" id="newPassword" placeholder="새 비밀번호" />
-          </label>
-          <button type="button" id="changePwBtn" class="secondary-btn">변경</button>
-        </div>
-      </div>
     </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="noticesBackdrop" aria-hidden="true">
-  <div class="modal modal-info" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-    <div class="modal-header">
-      <span id="infoTitle" class="modal-title">안내</span>
-      <button class="modal-close" id="closeNotices" aria-label="닫기"><span class="ico" data-ico="x"></span></button>
-    </div>
-    <div class="info-tabs" id="infoTabs" role="tablist">
-      <button type="button" role="tab" data-kind="guide"><span class="ico" data-ico="book"></span> 사용법</button>
-      <button type="button" role="tab" data-kind="notice"><span class="ico" data-ico="megaphone"></span> 공지</button>
-      <button type="button" role="tab" data-kind="event"><span class="ico" data-ico="gift"></span> 이벤트</button>
-    </div>
-    <div class="modal-body notices-body" id="infoBody"></div>
   </div>
 </div>
 
@@ -254,17 +227,17 @@
   <a id="lightboxDownload" class="lightbox-dl" download="bbald.jpg" href="#"><span class="ico" data-ico="download"></span> 저장</a>
 </div>
 
-<script src="icons.js?v=33"></script>
-<script src="firebase-config.js?v=33"></script>
+<script src="icons.js?v=1.0.1"></script>
+<script src="firebase-config.js?v=1.0.1"></script>
 <!-- PAL 통합 로그인(SSO): ramalok.kr 메인 사이트와 같은 주소(origin)라서, 거기에
      이미 로그인돼 있으면 빨드 AI도 자동으로 로그인된다. 다른 도메인(미리보기 등)에서
      열면 이 두 파일은 404가 나고, auth.js가 빨드 AI 자체 로그인으로 조용히 대체한다. -->
 <script type="module" src="/js/firebase-init.js"></script>
 <script src="/js/pal-sso.js"></script>
-<script type="module" src="auth.js?v=33"></script>
+<script type="module" src="auth.js?v=1.0.1"></script>
 <!-- SunCalc: 순수 JS 일몰 계산 라이브러리, 네트워크 요청 없이 동작해서
      서버(/api/time) 연결이 안 될 때도 오프라인으로 노을 시각을 계산할 수 있다. -->
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=1.0.1"></script>
 </body>
 </html>

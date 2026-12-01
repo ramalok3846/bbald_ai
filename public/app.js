@@ -62,29 +62,19 @@
   const accountName = document.getElementById("accountName");
   const accountSub = document.getElementById("accountSub");
   const authBtn = document.getElementById("authBtn");
-  const newEmailInput = document.getElementById("newEmail");
-  const newPasswordInput = document.getElementById("newPassword");
-  const changePwBtn = document.getElementById("changePwBtn");
 
   const billingSection = document.getElementById("billingSection");
   const billingDivider = document.getElementById("billingDivider");
   const planStatus = document.getElementById("planStatus");
   const unifiedCreditsLine = document.getElementById("unifiedCreditsLine");
-  const couponInput = document.getElementById("couponInput");
-  const couponBtn = document.getElementById("couponBtn");
 
   const chatWrap = document.querySelector(".chat-wrap");
   const stickerBtn = document.getElementById("stickerBtn");
 
   const modelDescEl = document.getElementById("modelDesc");
   const noticesBtn = document.getElementById("noticesBtn");
-  const noticesBackdrop = document.getElementById("noticesBackdrop");
-  const closeNotices = document.getElementById("closeNotices");
   const guideBtn = document.getElementById("guideBtn");
   const eventsBtn = document.getElementById("eventsBtn");
-  const infoTabs = document.getElementById("infoTabs");
-  const infoBody = document.getElementById("infoBody");
-  const infoTitle = document.getElementById("infoTitle");
   const noticesDot = document.getElementById("noticesDot");
   const adminLink = document.getElementById("adminLink");
   const sidebarClose = document.getElementById("sidebarClose");
@@ -152,78 +142,14 @@
   }
 
   // 관리자가 정한 배너/공지/문구/AI 사용 여부/제한값을 화면에 반영한다.
-  // ---------------- 안내 창: 사용법 / 공지사항 / 이벤트 (관리자가 편집) ----------------
-  const INFO_KINDS = { guide: "사용법", notice: "공지사항", event: "이벤트" };
-  const KIND_ICON = { guide: "book", notice: "megaphone", event: "gift" };
-  let infoKind = "guide";
+  // ---------------- 안내(사용법/공지/이벤트)는 별도 페이지 info 로 분리 — 여기서는 "새 글" 알림 점만 관리한다 ----------------
   const SEEN_KEY = "bbald_seen_info";
-  function fillTpl(text) {
-    const sb = pubCfg.stickerBonus || {};
-    return String(text || "")
-      .replace(/\{signup\}/g, pubCfg.signupPct ?? 100)
-      .replace(/\{stickerMin\}/g, sb.minPct ?? 10)
-      .replace(/\{stickerMax\}/g, sb.maxPct ?? 30);
-  }
-  function infoSignature() {
-    return (pubCfg.notices || []).filter((n) => n.kind !== "guide").map((n) => `${n.id}:${(n.title || "").length}:${(n.body || "").length}`).join("|");
-  }
   function updateInfoDot() {
+    const sig = (pubCfg.notices || []).filter((n) => n.kind !== "guide").map((n) => `${n.id}:${(n.title || "").length}:${(n.body || "").length}`).join("|");
     let seen = "";
     try { seen = localStorage.getItem(SEEN_KEY) || ""; } catch {}
-    const sig = infoSignature();
     noticesDot.hidden = !sig || sig === seen;
   }
-  function markInfoSeen() {
-    try { localStorage.setItem(SEEN_KEY, infoSignature()); } catch {}
-    noticesDot.hidden = true;
-  }
-  function renderInfo() {
-    infoTabs.querySelectorAll("button").forEach((b) => {
-      const on = b.dataset.kind === infoKind;
-      b.setAttribute("aria-selected", String(on));
-      b.classList.toggle("active", on);
-    });
-    infoTitle.innerHTML = bIcon(KIND_ICON[infoKind] || "info") + " ";
-    infoTitle.appendChild(document.createTextNode(INFO_KINDS[infoKind] || "안내"));
-    infoBody.innerHTML = "";
-    const list = Array.isArray(pubCfg.notices) ? pubCfg.notices.filter((n) => (n.kind || "notice") === infoKind) : null;
-    if (!list || !list.length) {
-      const p = document.createElement("p");
-      p.className = "hint info-empty";
-      p.textContent = list ? "아직 올라온 글이 없다능!" : "불러오지 못했다능... 잠시 후 다시 열어달라능!";
-      infoBody.appendChild(p);
-    } else {
-      list.forEach((n, i) => {
-        const art = document.createElement("article");
-        art.className = `notice-card kind-${infoKind}`;
-        art.style.animationDelay = `${Math.min(i, 8) * 40}ms`;
-        const h = document.createElement("h3");
-        h.innerHTML = bIcon(KIND_ICON[infoKind] || "info") + " ";
-        h.appendChild(document.createTextNode(n.title));
-        if (n.pinned) { const pin = document.createElement("span"); pin.className = "pin-tag"; pin.textContent = "고정"; h.appendChild(pin); }
-        const pEl = document.createElement("p");
-        pEl.textContent = bStripEmoji(fillTpl(n.body));
-        art.append(h, pEl);
-        infoBody.appendChild(art);
-      });
-    }
-    updateInfoDot();
-  }
-  function openInfo(kind) {
-    infoKind = INFO_KINDS[kind] ? kind : "guide";
-    renderInfo();
-    openModal(noticesBackdrop);
-    if (infoKind !== "guide") markInfoSeen();
-    infoBody.scrollTop = 0;
-  }
-  infoTabs.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-kind]");
-    if (!b) return;
-    infoKind = b.dataset.kind;
-    renderInfo();
-    if (infoKind !== "guide") markInfoSeen();
-    infoBody.scrollTop = 0;
-  });
 
   // PAL 콘솔(ramalok.kr/console) 통계: 스크립트(/js/pal-analytics.js)가 없거나 막혀 있어도 아무 일도 일어나지 않는다.
   function track(name) { try { window.PalAnalytics?.event(name); } catch {} }
@@ -345,7 +271,7 @@
     const offset = (L.now || Date.now()) - Date.now();
     if (!ov) ov = buildLaunchOverlay();
     document.body.classList.add("launch-lock");
-    ov.querySelector(".lv").textContent = pubCfg.version || L.version || "v1.0.0";
+    ov.querySelector(".lv").textContent = L.version || "v1.0.0";
     ov.querySelector(".launch-title").textContent = L.title || "빨드 AI 그랜드 오픈";
     const paused = !!L.paused;
     ov.classList.toggle("paused", paused);
@@ -399,9 +325,9 @@
     document.body.classList.add("launch-lock");
     const L = pubCfg.launch || {};
     const day = L.at ? Math.max(1, Math.floor(((L.now || Date.now()) - L.at) / 86400000) + 1) : 1;
-    ov.querySelector(".lv").textContent = pubCfg.version || L.version || "v1.0.0";
+    ov.querySelector(".lv").textContent = L.version || "v1.0.0";
     ov.querySelector(".launch-confetti").innerHTML = confettiHtml(90);
-    ov.querySelector(".launch-title").textContent = `${pubCfg.version || "v1.0.0"} 정식 오픈!`;
+    ov.querySelector(".launch-title").textContent = `${L.version || "v1.0.0"} 정식 오픈!`;
     ov.querySelector(".launch-date").textContent = day > 1 ? `빨드 AI 오픈 ${day}일째 — 와줘서 고맙다능` : "빨드 AI가 문을 열었다능";
     ov.querySelector(".launch-msg").textContent = "지금부터 마음껏 빨드랑 놀아달라능!";
     ov.querySelector(".launch-count").hidden = true;
@@ -460,13 +386,13 @@
       banner.hidden = false;
     } else if (banner) banner.hidden = true;
 
-    renderInfo();
+    updateInfoDot();
     if (pubCfg.launch && !pubCfg.launch.active && pubCfg.launch.enabled && !shareParam) {
       let seen = true;
       try { seen = localStorage.getItem("bbald_v1_welcome") === "1"; } catch {}
       if (!seen && !launchCelebrating && !pubCfg.launch.celebrate && currentMessages.length === 0) {
         try { localStorage.setItem("bbald_v1_welcome", "1"); } catch {}
-        addMessage("assistant", `${pubCfg.version || "v1.0.0"} 그랜드 오픈을 같이 축하해달라능! 오늘도 빨드랑 놀아달라능~`, { extraClass: "snack", skipStore: true });
+        addMessage("assistant", `${pubCfg.launch.version || "v1.0.0"} 그랜드 오픈을 같이 축하해달라능! 오늘도 빨드랑 놀아달라능~`, { extraClass: "snack", skipStore: true });
       }
     }
     if (pubCfg.texts?.placeholder) input.placeholder = pubCfg.texts.placeholder;
@@ -746,20 +672,6 @@
     if (!ok) { planStatus.textContent = "요금제 정보를 못 불러왔다능..."; return; }
     showBilling(data);
   }
-  couponBtn?.addEventListener("click", async () => {
-    const code = couponInput.value.trim();
-    if (!code) return;
-    couponBtn.disabled = true;
-    const { ok, data } = await billingFetch("coupon", { code });
-    if (ok) {
-      couponInput.value = "";
-      showBilling(data);
-      addMessage("assistant", "쿠폰 등록됐다능! 🎁", { extraClass: "snack" });
-    } else {
-      addMessage("assistant", data.error || "쿠폰을 쓸 수 없다능...", { extraClass: "error" });
-    }
-    couponBtn.disabled = false;
-  });
 
   renderCredits(100, 100);
   document.getElementById("key-anthropic").value = state.keys.anthropic || "";
@@ -1063,18 +975,6 @@
   });
 
 
-  changePwBtn.addEventListener("click", async () => {
-    if (!window.bbaldAuth) return;
-    const email = newEmailInput.value.trim();
-    const pw = newPasswordInput.value.trim();
-    try {
-      if (email) await window.bbaldAuth.changeEmail(email);
-      if (pw) await window.bbaldAuth.changePassword(pw);
-      if (email || pw) alert("변경됐다능!");
-    } catch (err) {
-      alert(`변경 실패다능... ${err.message || err}`);
-    }
-  });
 
   renderAccount();
 
@@ -1265,11 +1165,19 @@
     document.getElementById("loadingBubble")?.remove();
   }
 
+  // 입력창 높이를 글 길이에 맞춘다. border-box 에서는 scrollHeight 에 테두리가 빠져 있어서 그대로 쓰면
+  // 줄이 2px 정도 잘려 보이고 작은 스크롤이 생기므로, 테두리 두께를 더해 준다. 최대 높이를 넘을 때만 스크롤을 켠다.
   function autoResize() {
+    const MAX = 160;
     input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+    const border = input.offsetHeight - input.clientHeight;
+    const want = input.scrollHeight + border;
+    input.style.height = Math.min(want, MAX) + "px";
+    input.style.overflowY = want > MAX ? "auto" : "hidden";
   }
   input.addEventListener("input", autoResize);
+  autoResize();
+  window.addEventListener("resize", autoResize);
 
   // ---------------- 첨부 이미지 (파일/URL 여러 장, 미리보기, 클릭해서 확대) — 게스트는 로그인해야 쓸 수 있다 ----------------
   // 나중에 이미지 말고 다른 멀티미디어(영상/오디오 등)도 넣을 수 있게 확장할
@@ -1625,12 +1533,6 @@
   });
   closeSettings.addEventListener("click", () => closeModal(settingsBackdrop));
   settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) closeModal(settingsBackdrop); });
-
-  noticesBtn.addEventListener("click", () => openInfo("notice"));
-  eventsBtn.addEventListener("click", () => openInfo("event"));
-  guideBtn.addEventListener("click", () => openInfo("guide"));
-  closeNotices.addEventListener("click", () => closeModal(noticesBackdrop));
-  noticesBackdrop.addEventListener("click", (e) => { if (e.target === noticesBackdrop) closeModal(noticesBackdrop); });
 
   // Esc: 열린 창 → 사이드바 순서로 닫는다.
   document.addEventListener("keydown", (e) => {

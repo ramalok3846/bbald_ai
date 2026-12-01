@@ -620,7 +620,8 @@ html, body { height: 100%; }
   border: 1px solid var(--border);
   font-size: 0.95rem;
   font-family: inherit;
-  max-height: 140px;
+  max-height: 160px;
+  overflow-y: hidden;
 }
 .input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .input:focus { outline: none; border-color: var(--purple); }
@@ -1144,3 +1145,18 @@ body.launch-lock { overflow: hidden; }
 .launch-overlay.paused .launch-ribbon { background: linear-gradient(90deg, #8e8cc4, #b9a7ff); }
 .launch-overlay.paused .launch-title { background: linear-gradient(90deg, #fff, #cfc8ff); -webkit-background-clip: text; background-clip: text; }
 .launch-overlay.paused .launch-mascot img { animation-duration: 6s; filter: saturate(.7); }
+
+/* 계정/요금제/쿠폰 링크 (ramalok.kr 통합 계정으로 연결) */
+.acct-links { display: grid; gap: 8px; }
+.acct-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .15s, background .15s, transform .15s; }
+.acct-link:hover { border-color: var(--purple); background: var(--bg-deep); }
+.acct-link:active { transform: scale(.985); }
+.acct-link .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.acct-link .t b { font-size: .92rem; }
+.acct-link .t small { color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; }
+.acct-link .ico-svg { width: 1.2rem; height: 1.2rem; color: var(--purple-deep); }
+.acct-link > .ico:last-child .ico-svg { width: 1rem; height: 1rem; color: var(--text-faint); }
+.si-ext { margin-left: auto; font-size: .8rem; color: var(--text-faint); display: inline-flex; }
+.side-item .si-ext .ico-svg { width: .85rem; height: .85rem; }
+.side-item > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field-note { color: var(--text-faint); font-size: .78rem; line-height: 1.4; }
