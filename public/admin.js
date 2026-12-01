@@ -317,7 +317,6 @@
     $("#lnUseNotice").checked = !!L.useNotice;
     $("#lnNoticeIdCode").textContent = L.noticeId || "bbald-open";
     $("#lnAt").value = isoToKstInput(L.at);
-    $("#lnVersion").value = L.version || "";
     $("#lnPausedMsg").value = L.pausedMessage || "";
     $("#lnPauseBtn").disabled = !!L.paused;
     $("#lnResumeBtn").disabled = !L.paused;
@@ -415,7 +414,7 @@
   $("#saveContentBtn").addEventListener("click", (e) => save(e.currentTarget, () => {
     syncNotices();
     return {
-      launch: { enabled: $("#lnOn").checked, useNotice: $("#lnUseNotice").checked, ...($("#lnAt").value ? { at: kstInputToIso($("#lnAt").value) } : {}), version: $("#lnVersion").value, celebrateDays: Number($("#lnCelebrate").value), pausedMessage: $("#lnPausedMsg").value, title: $("#lnTitle").value, message: $("#lnMessage").value, noticeUrl: $("#lnUrl").value.trim() },
+      launch: { enabled: $("#lnOn").checked, useNotice: $("#lnUseNotice").checked, ...($("#lnAt").value ? { at: kstInputToIso($("#lnAt").value) } : {}), celebrateDays: Number($("#lnCelebrate").value), pausedMessage: $("#lnPausedMsg").value, title: $("#lnTitle").value, message: $("#lnMessage").value, noticeUrl: $("#lnUrl").value.trim() },
       banner: { enabled: $("#bannerOn").checked, level: $("#bannerLevel").value, link: $("#bannerLink").value.trim(), text: $("#bannerText").value },
       texts: { greeting: $("#textGreeting").value, placeholder: $("#textPlaceholder").value, keepEmoji: $("#textKeepEmoji").checked },
       bonus: { signupPct: numIn("#bonusSignup"), sticker: { enabled: $("#stEnabled").checked, minPct: numIn("#stMin"), maxPct: numIn("#stMax"), cooldownSec: numIn("#stCool"), minIntervalSec: numIn("#stIntMin"), maxIntervalSec: numIn("#stIntMax") } },
