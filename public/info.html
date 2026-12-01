@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<script>/* /bbald_ai/info 이든 /bbald_ai/info/ 이든 상대경로(style.css 등)가 같은 폴더 기준이 되게 */document.write('<base href="'+location.pathname.replace(/[^/]*\/?$/,"")+'">');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F7F5FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0C1C" media="(prefers-color-scheme: dark)">
+<title>안내 · 빨드 AI</title>
+<meta name="description" content="빨드 AI의 사용법, 공지사항, 이벤트를 한곳에서 볼 수 있어요." />
+<link rel="icon" href="favicon.png" />
+<script>
+(function(){try{var m=localStorage.getItem("bbald_theme");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}})();
+</script>
+<script src="/js/pal-analytics.js" defer></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="style.css?v=1.0.1" />
+<link rel="stylesheet" href="info.css?v=1.0.1" />
+</head>
+<body class="info-body">
+<header class="info-top">
+  <div class="info-top-in">
+    <a class="info-back" href="./" aria-label="빨드 AI로 돌아가기"><span class="ico" data-ico="arrowleft"></span><span class="lbl">빨드 AI</span></a>
+    <div class="info-brand"><img src="icon-64.png" alt="" /><b>안내</b><span class="ver-badge" id="verBadge">v1.0.0</span></div>
+    <div class="theme-sw" id="themeSw" role="group" aria-label="화면 테마">
+      <button type="button" data-mode="system" aria-pressed="true" aria-label="테마: 시스템"><span class="ico" data-ico="monitor"></span></button>
+      <button type="button" data-mode="light" aria-pressed="false" aria-label="테마: 라이트"><span class="ico" data-ico="sun"></span></button>
+      <button type="button" data-mode="dark" aria-pressed="false" aria-label="테마: 다크"><span class="ico" data-ico="moon"></span></button>
+    </div>
+  </div>
+  <nav class="info-tabs-bar" id="infoTabs" role="tablist" aria-label="안내 종류">
+    <a role="tab" href="info?tab=guide" data-kind="guide"><span class="ico" data-ico="book"></span>사용법</a>
+    <a role="tab" href="info?tab=notice" data-kind="notice"><span class="ico" data-ico="megaphone"></span>공지사항<i class="si-dot" id="infoDot" hidden></i></a>
+    <a role="tab" href="info?tab=event" data-kind="event"><span class="ico" data-ico="gift"></span>이벤트</a>
+  </nav>
+</header>
+
+<main class="info-main">
+  <div class="info-tools">
+    <label class="info-search"><span class="ico" data-ico="search"></span><input type="search" id="infoSearch" placeholder="검색" autocomplete="off" aria-label="안내 검색" /></label>
+    <a class="info-link" href="https://www.ramalok.kr/notice?id=bbald-open" target="_blank" rel="noopener"><span class="ico" data-ico="external"></span>오픈 안내</a>
+  </div>
+  <div id="infoList" class="info-list" aria-live="polite"><p class="hint info-empty">불러오는 중...</p></div>
+</main>
+
+<footer class="info-foot">
+  <a href="./"><span class="ico" data-ico="paw"></span>빨드와 대화하기</a>
+  <a href="https://www.ramalok.kr/support" target="_blank" rel="noopener">고객지원</a>
+  <a href="https://www.ramalok.kr/terms" target="_blank" rel="noopener">이용약관</a>
+  <a href="https://www.ramalok.kr/privacy" target="_blank" rel="noopener">개인정보처리방침</a>
+</footer>
+
+<script src="icons.js?v=1.0.1"></script>
+<script src="info.js?v=1.0.1"></script>
+</body>
+</html>

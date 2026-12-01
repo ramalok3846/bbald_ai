@@ -23,6 +23,7 @@ import {
 import { getConfig, setConfig, resetConfig, publicConfig, SEED_NOTICES } from "./config.js";
 import { checkAccess, blockedResponse } from "./guard.js";
 import { launchInfo, launchBlock } from "./launch.js";
+import { APP_VERSION } from "./version.js";
 import { findBadWord, maskBadWords } from "./filter.js";
 import {
   track,
@@ -731,7 +732,11 @@ export default {
 
     if (apiPath === "/api/config/public" && request.method === "GET") {
       const cfg = await getConfig(env);
-      return json({ ...publicConfig(cfg), launch: await launchInfo(env, cfg) }, { headers: { "cache-control": "no-store" } });
+      return json({ ...publicConfig(cfg), version: `v${APP_VERSION}`, launch: await launchInfo(env, cfg) }, { headers: { "cache-control": "no-store" } });
+    }
+
+    if (apiPath === "/api/version") {
+      return json({ version: `v${APP_VERSION}` }, { headers: { "cache-control": "no-store" } });
     }
 
     if (apiPath === "/api/time") {
