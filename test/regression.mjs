@@ -86,6 +86,8 @@ let r, d;
   r = await chat({ uid: "adm", idToken: "admin" }); ok(r.status === 200, "일시중지 중에도 관리자 통과");
   r = await admin("config", { method: "POST", body: { launch: { paused: false } } });
   r = await chat({}); ok(r.status === 200, "재개하면 바로 열림");
+  r = await admin("config", { method: "POST", body: { launch: { version: "v1.1.0" } } }); d = await jsonOf(r);
+  ok(d.launch.version === "v1.0.0", "오픈 라벨은 v1.0.0 고정(설정으로 못 바꿈)", d.launch.version);
   r = await admin("config", { method: "POST", body: { launch: { enabled: false } } });
 }
 

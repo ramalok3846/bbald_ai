@@ -30,6 +30,9 @@ export const SEED_NOTICES = [
     body: "로그인하면 대화가 자동 저장돼서 왼쪽 목록에서 다시 볼 수 있다능. 🕶️ 시크릿은 저장 안 되고, 상단 공유 버튼으로 링크 공유(글만)도 할 수 있다능." },
 ];
 
+// "v1.0.0 정식 오픈" — 오픈 기념 라벨. 코드에 고정해서 저장된 설정 값과 상관없이 항상 v1.0.0 이에요.
+const LAUNCH_VERSION = "v1.0.0";
+
 const DEFAULTS = {
   dailyLimits: { builtin: 300, cloudflare: 150, anthropic: 500, openai: 500, gemini: 500 },
   dailyLimitsGuest: { builtin: 60, cloudflare: 30, anthropic: 80, openai: 80, gemini: 80 },
@@ -96,7 +99,7 @@ const DEFAULTS = {
     paused: false, // true면 오픈 시각과 상관없이 접속을 막는다 ("오픈 일시중지"). 재개하면 시각 기준으로 돌아간다.
     pausedMessage: "잠시 오픈을 멈췄다능! 준비가 끝나면 다시 알려주겠다능.",
     celebrateDays: 7, // 오픈 후 며칠 동안 접속 때마다 축하 화면을 보여줄지 (0이면 안 보임)
-    version: "v1.0.0",
+    version: LAUNCH_VERSION,
     title: "빨드 AI 그랜드 오픈",
     message: "빨드가 정식 오픈을 준비하고 있다능! 오픈 시각이 되면 자동으로 열린다능.",
     noticeUrl: "https://www.ramalok.kr/notice?id=bbald-open",
@@ -225,7 +228,7 @@ function merge(p = {}) {
       paused: bool(p.launch?.paused, d.launch.paused),
       pausedMessage: typeof p.launch?.pausedMessage === "string" && p.launch.pausedMessage.trim() ? p.launch.pausedMessage.trim().slice(0, 300) : d.launch.pausedMessage,
       celebrateDays: num(p.launch?.celebrateDays, 0, 60, d.launch.celebrateDays),
-      version: typeof p.launch?.version === "string" && p.launch.version.trim() ? p.launch.version.trim().slice(0, 20) : d.launch.version,
+      version: LAUNCH_VERSION, // 정식 오픈 기념 라벨은 고정 (앱 버전과 별개, 관리자 설정으로 바뀌지 않음)
       title: typeof p.launch?.title === "string" && p.launch.title.trim() ? p.launch.title.trim().slice(0, 60) : d.launch.title,
       message: typeof p.launch?.message === "string" ? p.launch.message.slice(0, 300) : d.launch.message,
       noticeUrl: typeof p.launch?.noticeUrl === "string" && /^https?:\/\//.test(p.launch.noticeUrl) ? p.launch.noticeUrl.slice(0, 300) : d.launch.noticeUrl,
