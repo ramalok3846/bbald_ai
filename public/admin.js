@@ -498,12 +498,20 @@
   });
   $("#refreshSharesBtn").addEventListener("click", loadShares);
 
-  $("#ftBtn").addEventListener("click", async () => {
+  async function runFilterTest() {
+    const text = $("#ftText").value;
+    if (!text.trim()) { $("#ftOut").textContent = "검사할 문장을 입력해 주세요."; return; }
+    const btn = $("#ftBtn");
+    btn.disabled = true;
     try {
-      const r = await post("filter-test", { text: $("#ftText").value });
-      $("#ftOut").innerHTML = `${r.enabled ? "" : "(필터가 꺼져 있어요) "}${r.blocked ? `<span class="hico bad">걸림</span> <b>${esc(r.blocked)}</b>` : `<span class="hico ok">통과</span>`}<br>가림 결과: ${esc(r.masked)}`;
+      const r = await post("filter-test", { text, filter: { enabled: $("#filterEnabled").checked, extraWords: lines("#filterExtra"), allowWords: lines("#filterAllow") } });
+      const head = !r.enabled ? `<span class="hico bad">필터 꺼짐</span> 켜져 있어야 걸려요.` : r.blocked ? `<span class="hico bad">걸림</span> 금지어 <b>${esc(r.blocked)}</b>` : `<span class="hico ok">통과</span> 걸리는 단어가 없어요.`;
+      $("#ftOut").innerHTML = `${head}<br>가림 결과: <code>${esc(r.masked)}</code><br><small>저장 전 화면의 설정으로 검사했어요.</small>`;
     } catch (err) { toast(err.message); }
-  });
+    btn.disabled = false;
+  }
+  $("#ftBtn").addEventListener("click", runFilterTest);
+  $("#ftText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); runFilterTest(); } });
 
   $("#backupBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });

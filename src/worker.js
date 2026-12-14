@@ -525,7 +525,13 @@ async function handleAdmin(request, env, url) {
       const b = await request.json();
       const config = await getConfig(env);
       const text = String(b.text || "").slice(0, 500);
-      return json({ blocked: findBadWord(text, config.filter), masked: maskBadWords(text, config.filter), enabled: config.filter.enabled });
+      // 화면에서 아직 저장하지 않은 필터 설정(켜기/추가 금지어/허용 단어)으로도 시험해 볼 수 있다.
+      let fcfg = config.filter;
+      if (b.filter && typeof b.filter === "object") {
+        const words = (a) => (Array.isArray(a) ? a.map((w) => String(w).trim().toLowerCase()).filter((w) => w.length >= 1 && w.length <= 30).slice(0, 500) : []);
+        fcfg = { enabled: b.filter.enabled !== false, action: config.filter.action, extraWords: words(b.filter.extraWords), allowWords: words(b.filter.allowWords) };
+      }
+      return json({ blocked: findBadWord(text, fcfg), masked: maskBadWords(text, fcfg), enabled: fcfg.enabled, unsaved: fcfg !== config.filter });
     }
 
     if (path === "audit" && request.method === "GET") {

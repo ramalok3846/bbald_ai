@@ -1,4 +1,4 @@
-// 버전 올리기: node scripts/bump.mjs [patch|minor|major]   (기본 patch)
+// 버전 올리기: node scripts/bump.mjs [patch|minor|major|X.Y.Z]   (기본 patch, X.Y.Z 는 그 버전으로 바로 지정)
 // - src/version.js, package.json 의 버전을 올리고
 // - public/*.html 의 캐시 갱신용 ?v=... 값도 새 버전으로 맞춘다 (브라우저가 새 파일을 받게).
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
@@ -12,7 +12,8 @@ const m = /APP_VERSION = "(\d+)\.(\d+)\.(\d+)"/.exec(src);
 if (!m) { console.error("src/version.js 에서 버전을 찾지 못했어요"); process.exit(1); }
 let [maj, min, pat] = m.slice(1).map(Number);
 const kind = process.argv[2] || "patch";
-if (kind === "major") { maj++; min = 0; pat = 0; } else if (kind === "minor") { min++; pat = 0; } else pat++;
+if (/^\d+\.\d+\.\d+$/.test(kind)) [maj, min, pat] = kind.split(".").map(Number);
+else if (kind === "major") { maj++; min = 0; pat = 0; } else if (kind === "minor") { min++; pat = 0; } else pat++;
 const next = `${maj}.${min}.${pat}`;
 
 writeFileSync(vfile, src.replace(/APP_VERSION = "[^"]+"/, `APP_VERSION = "${next}"`));
