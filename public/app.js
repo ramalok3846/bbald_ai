@@ -1362,7 +1362,7 @@
   const sendQueue = [];
 
   async function sendOne(job) {
-    const { text, attachments, provider, model, apiKey, thumbsReady } = job;
+    const { text, attachments, provider, model, apiKey, thumbsReady, userMsg } = job;
     const useGoogleGemini = provider === "gemini" && !apiKey && !!googleGeminiAccessToken;
 
     const th = pubCfg.think;
@@ -1419,6 +1419,14 @@
           extraClass: data.dailyLimitReached ? "snack" : "error",
         });
       } else {
+        // 비속어 필터에 걸려 AI가 답하지 않은 메시지는 대화 기록(저장·공유·다음 질문의 문맥)에 남기지 않는다.
+        if (data.filtered && userMsg) {
+          const at = currentMessages.indexOf(userMsg);
+          if (at >= 0) currentMessages.splice(at, 1);
+          addMessage("assistant", data.reply, { skipStore: true });
+          sessionSave();
+          return;
+        }
         addMessage("assistant", data.reply);
         currentMessages.push({ role: "assistant", content: data.reply });
         renderCredits(data.credits, data.cap);
@@ -1479,7 +1487,7 @@
 
     track("bbald-chat");
     if (attachments.length) track("bbald-image");
-    sendQueue.push({ text, attachments, provider, model, apiKey, thumbsReady });
+    sendQueue.push({ text, attachments, provider, model, apiKey, thumbsReady, userMsg });
     processQueue();
   });
 

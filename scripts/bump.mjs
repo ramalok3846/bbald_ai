@@ -22,6 +22,15 @@ const pkg = JSON.parse(readFileSync(pkgFile, "utf8"));
 pkg.version = next;
 writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
 
+// package-lock.json 의 앱 버전도 같이 맞춘다
+try {
+  const lockFile = join(root, "package-lock.json");
+  const lock = JSON.parse(readFileSync(lockFile, "utf8"));
+  lock.version = next;
+  if (lock.packages && lock.packages[""]) lock.packages[""].version = next;
+  writeFileSync(lockFile, JSON.stringify(lock, null, 2) + "\n");
+} catch {}
+
 const pub = join(root, "public");
 for (const f of readdirSync(pub).filter((x) => x.endsWith(".html"))) {
   const p = join(pub, f);

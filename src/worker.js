@@ -626,6 +626,12 @@ async function handleConversations(request, env, url) {
     if (!id && request.method === "POST") {
       const bodyIn = await request.json();
       if (bodyIn.id && !CONV_ID_RE.test(bodyIn.id)) return json({ error: "대화 번호 형식이 올바르지 않다능" }, { status: 400 });
+      // 저장할 대화 글에서도 비속어를 가린다 (클라이언트가 막힌 메시지를 그대로 보내거나 우회해도 저장·공유되지 않게).
+      const cfg = await getConfig(env);
+      if (cfg.filter.enabled) {
+        if (Array.isArray(bodyIn.messages)) bodyIn.messages = bodyIn.messages.map((m) => (m && typeof m.content === "string" ? { ...m, content: maskBadWords(m.content, cfg.filter) } : m));
+        if (typeof bodyIn.title === "string") bodyIn.title = maskBadWords(bodyIn.title, cfg.filter);
+      }
       const record = await saveConversation(env, user.uid, bodyIn);
       return json(record);
     }
@@ -803,6 +809,11 @@ export default {
       if (!config.sharing.enabled) return json({ error: "대화 공유가 꺼져 있다능" }, { status: 403 });
       const shared = await getSharedConversation(env, apiPath.slice("/api/share/".length));
       if (!shared) return json({ error: "공유된 대화를 못 찾았다능 (비공개로 바뀌었거나 없는 링크)" }, { status: 404 });
+      if (config.filter.enabled) {
+        // 공유 화면은 누구나 보니까, 예전에 저장된 글이라도 지금 필터 기준으로 한 번 더 가린다.
+        shared.title = maskBadWords(String(shared.title || ""), config.filter);
+        shared.messages = (shared.messages || []).map((m) => ({ ...m, content: maskBadWords(String(m.content ?? ""), config.filter) }));
+      }
       return json(shared, { headers: { "cache-control": "no-store" } });
     }
 

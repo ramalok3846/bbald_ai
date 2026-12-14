@@ -197,6 +197,26 @@ r = await admin("config", { method: "POST", body: { notices: [] } }); r = await 
   r = await SB(gid); d = await jsonOf(r); ok(d.granted === true && d.amount > 0 && d.balance === 40 + d.amount, "줄어들었으면 실제로 늘어남", JSON.stringify(d));
 }
 
+// ---- 필터: 정상 문장 / 우회 / 저장·공유 가리기 ----
+{
+  await admin("config", { method: "POST", body: { filter: { enabled: true, action: "block", extraWords: [], allowWords: [] } } });
+  for (const [msg, blocked] of [["신제품 출시 발표 언제야", false], ["scunthorpe 날씨", false], ["씨이발 뭐야", true], ["시1발", true], ["tlqkf", true], ["졸라맨 그려줘", false]]) {
+    r = await chat({ message: msg }); d = await jsonOf(r);
+    ok((d.filtered === true) === blocked, `필터 ${blocked ? "차단" : "통과"}: ${msg}`, JSON.stringify(d).slice(0, 100));
+  }
+  const save = (b) => req("/api/conversations", { method: "POST", body: b, headers: { "x-user-token": "usr" } });
+  r = await save({ messages: [{ role: "user", content: "이 시발 뭐야" }, { role: "assistant", content: "ok" }], title: "시발 제목" }); d = await jsonOf(r);
+  ok(!d.messages[0].content.includes("시발") && !d.title.includes("시발"), "저장되는 대화의 비속어는 가려짐", JSON.stringify(d).slice(0, 140));
+  await admin("config", { method: "POST", body: { filter: { enabled: false } } });
+  r = await save({ messages: [{ role: "user", content: "시발점 이야기" }, { role: "assistant", content: "ok" }] }); const raw = await jsonOf(r);
+  await admin("config", { method: "POST", body: { filter: { enabled: true } } });
+  r = await req(`/api/conversations/${raw.id}/share`, { method: "POST", body: { visibility: "link" }, headers: { "x-user-token": "usr" } }); const sh2 = await jsonOf(r);
+  // 필터가 꺼진 동안 저장된 글이 공유될 때도(필터를 켠 뒤) 가려진다
+  const save2 = await save({ id: raw.id, messages: [{ role: "user", content: "씨발 진짜" }, { role: "assistant", content: "ok" }] });
+  r = await req("/api/share/" + sh2.shareId); const shd = await jsonOf(r);
+  ok(r.status === 200 && !JSON.stringify(shd).includes("씨발"), "공유 화면에서도 비속어 가려짐", JSON.stringify(shd).slice(0, 120));
+}
+
 // ---- 설정 초기화 ----
 r = await admin("config/reset", { method: "POST", body: {} }); d = await jsonOf(r); ok(r.status === 200 && d.maintenance.enabled === false && d.customReplies.length === 0, "설정 초기화");
 
