@@ -5,4 +5,4 @@
 if git diff --cached --name-only | grep -q '^src/version.js$'; then exit 0; fi
 # 버전 파일만 바뀐 커밋은 건너뜀
 node scripts/bump.mjs patch >/dev/null || exit 1
-git add src/version.js package.json public/*.html
+git add src/version.js package.json package-lock.json public/*.html
