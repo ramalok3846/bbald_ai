@@ -217,6 +217,18 @@ r = await admin("config", { method: "POST", body: { notices: [] } }); r = await 
   ok(r.status === 200 && !JSON.stringify(shd).includes("씨발"), "공유 화면에서도 비속어 가려짐", JSON.stringify(shd).slice(0, 120));
 }
 
+// ---- 관리자 필터 테스트 (저장 전 설정으로도 검사) ----
+{
+  const ft = async (body) => jsonOf(await admin("filter-test", { method: "POST", body }));
+  await admin("config", { method: "POST", body: { filter: { enabled: true, extraWords: [], allowWords: [] } } });
+  d = await ft({ text: "신제품 출시 발표" }); ok(d.blocked === null && d.masked === "신제품 출시 발표", "필터 테스트: 정상 문장 통과", JSON.stringify(d));
+  d = await ft({ text: "너 씨이발 뭐냐" }); ok(d.blocked && d.masked.includes("*") && !d.masked.includes("씨"), "필터 테스트: 우회 차단 + 가림", JSON.stringify(d));
+  d = await ft({ text: "바나나킥 먹자", filter: { enabled: true, extraWords: ["바나나킥"], allowWords: [] } }); ok(d.blocked === "바나나킥" && d.unsaved === true, "필터 테스트: 저장 전 추가 금지어 반영", JSON.stringify(d));
+  d = await ft({ text: "졸라 좋아", filter: { enabled: true, extraWords: [], allowWords: ["졸라"] } }); ok(d.blocked === null, "필터 테스트: 저장 전 허용 단어 반영", JSON.stringify(d));
+  d = await ft({ text: "씨발", filter: { enabled: false, extraWords: [], allowWords: [] } }); ok(d.blocked === null && d.enabled === false, "필터 테스트: 꺼짐 표시");
+  r = await admin("filter-test", { method: "POST", body: { text: "x" }, headers: { "x-admin-token": "usr" } }); ok(r.status === 403, "필터 테스트: 일반 회원 거부");
+}
+
 // ---- 설정 초기화 ----
 r = await admin("config/reset", { method: "POST", body: {} }); d = await jsonOf(r); ok(r.status === 200 && d.maintenance.enabled === false && d.customReplies.length === 0, "설정 초기화");
 

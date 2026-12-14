@@ -5,8 +5,8 @@
 ## 버전 (자동으로 올라가요)
 - 앱 버전은 `src/version.js` 의 `APP_VERSION` 하나가 원본이에요 (화면의 v1.x.x 배지·캐시 갱신 `?v=` 도 여기서 나와요).
 - **수정할 때마다 올려요**: 커밋하면 `.githooks/pre-commit` 이 patch 를 자동으로 올려요. (훅은 `npm install` 시 `prepare` 로 켜져요. 안 켜졌으면 `git config core.hooksPath .githooks`)
-- 큰 변경은 직접: `npm run bump:minor` / `npm run bump:major`. (이미 올린 커밋은 훅이 또 올리지 않아요.)
-- 오픈 기념 라벨 "v1.0.0 정식 오픈"은 관리자 설정 `launch.version` 이라 앱 버전과 별개예요.
+- 큰 변경은 직접: `npm run bump:minor` / `npm run bump:major`, 특정 버전으로 바로: `node scripts/bump.mjs 1.2.0`. (이미 올린 커밋은 훅이 또 올리지 않아요.)
+- 오픈 기념 라벨 "v1.0.0 정식 오픈"은 `src/config.js` 의 `LAUNCH_VERSION` 으로 코드에 고정돼 있어 앱 버전과 별개예요.
 
 ## 브랜치 · 배포
 - 작업 브랜치 `claude/admiring-franklin-bemiyx` → PR → `main` 머지가 배포 흐름이에요 (Cloudflare 자동 배포).
